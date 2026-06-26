@@ -1,0 +1,28 @@
+title: Moka RAT Persistence via RunOnce Registry Key
+id: b7e91d3f-9c44-4a2b-8f36-0a1c2d3e4f56
+status: experimental
+description: >
+  Detects Moka RAT establishing persistence by writing to the RunOnce
+  registry key with the value name "Moka" pointing to C:\ProgramData\Moka\Moka.exe
+author: Ayush-Pathania
+date: 2026/06/24
+tags:
+  - attack.persistence
+  - attack.t1547.001   # Boot or Logon Autostart Execution: Registry Run Keys
+logsource:
+  category: registry_set
+  product: windows
+detection:
+  selection:
+   # TargetObject captures the registry key path AND the value name 'Moka' at the end
+    TargetObject|contains|all:
+        - '\CurrentVersion\RunOnce'
+        - '\Moka'
+    # Details captures the string data stored within that registry value
+    Details|contains: 'C:\ProgramData\Moka\Moka.exe'
+  filter:
+    Image|startswith:
+      - 'C:\Windows\'
+      - 'C:\Program Files\'
+  condition: selection and not filter
+level: high
